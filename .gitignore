@@ -20,3 +20,7 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+
+# Local-only original exam materials (not pushed to remote)
+docs/problem_statement_exam_original.pdf
+docs/analysis_report_original.pdf
