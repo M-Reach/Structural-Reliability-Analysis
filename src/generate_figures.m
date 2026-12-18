@@ -240,16 +240,24 @@ t3 = tiledlayout(fig3, 1, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
 ax3a = nexttile(t3, 1);
 hold(ax3a, 'on');
 fill(ax3a, [n_grid; flipud(n_grid)], [ci_hi; flipud(ci_lo)] * 1e4, c_blue, ...
-    'FaceAlpha', 0.16, 'EdgeColor', 'none');
+    'FaceAlpha', 0.14, 'EdgeColor', 'none');
 plot(ax3a, n_grid, pf_run * 1e4, '-', 'Color', c_blue, 'LineWidth', 2.0);
 yline(ax3a, res4.Pf_sys * 1e4, '--', 'Color', c_red, 'LineWidth', 1.8);
+plot(ax3a, N_mc, res3.Pf_est * 1e4, 'o', 'Color', c_blue, ...
+    'MarkerFaceColor', c_blue, 'MarkerSize', 6, 'HandleVisibility', 'off');
+
 set(ax3a, 'XScale', 'log');
 xlabel(ax3a, 'Number of Monte Carlo Samples N', 'FontWeight', 'bold');
 ylabel(ax3a, 'Failure Probability P_f  (\times 10^{-4})', 'FontWeight', 'bold');
-xlim(ax3a, [5e3, N_mc]);
-ylim(ax3a, [0, 12]);
+xlim(ax3a, [5e3, N_mc * 1.15]);
+ylim(ax3a, [0, 13.5]);
+xticks(ax3a, [1e4 1e5 1e6]);
 grid(ax3a, 'on'); box(ax3a, 'on');
 title(ax3a, 'Monte Carlo Convergence (Series System)', 'FontSize', 12, 'FontWeight', 'bold');
+text(ax3a, 1.3e5, 1.3, sprintf('Final MC: %.2f \\times 10^{-4} (CV = %.2f%%)', ...
+    res3.Pf_est*1e4, res3.CV_Pf_est*100), ...
+    'FontSize', 9.2, 'FontWeight', 'bold', 'Color', c_slate, ...
+    'BackgroundColor', [0.97 0.98 1.0], 'EdgeColor', [0.85 0.88 0.92], 'Margin', 5);
 legend(ax3a, {'95% Confidence Band', 'MC Estimate P_f(N)', ...
     sprintf('Series FORM (%.2f \\times 10^{-4})', res4.Pf_sys*1e4)}, ...
     'Location', 'northeast', 'Box', 'off');
@@ -299,8 +307,9 @@ close(fig3);
 %% ========================================================================
 %  Figure 4: Cross-Method Failure Probability Comparison (Task 4)
 %  ========================================================================
-fig4 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 760 420]);
+fig4 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 800 430]);
 ax4 = axes(fig4);
+hold(ax4, 'on');
 
 pf_vals = [
     res1.uncorrelated.Pf;
@@ -310,29 +319,37 @@ pf_vals = [
     res4.Pf_sys
 ];
 labels_bar = {
-    '1a: Gaussian (\rho=0)',
-    '1b: Gaussian (\rho=0.25)',
-    '2: FORM (g_2)',
-    '3: Series MC',
-    '4: Series FORM'
+    '1a: Gaussian\newline(\rho = 0)',
+    '1b: Gaussian\newline(\rho = 0.25)',
+    '2: FORM\newline(Mode g_2)',
+    '3: Series MC\newline(N = 10^6)',
+    '4: Series FORM\newline(g_1 - g_4)'
 };
 
-b4 = bar(ax4, pf_vals, 0.52, 'FaceColor', 'flat');
+b4 = bar(ax4, pf_vals, 0.50, 'FaceColor', 'flat');
 b4.CData = [c_gray; c_amber; c_blue; c_teal; c_red];
 b4.EdgeColor = 'none';
 set(ax4, 'YScale', 'log');
+
+% Subtle divider between Single-Mode (Tasks 1-2) and Series System (Tasks 3-4)
+xline(ax4, 3.5, ':', 'Color', c_slate, 'LineWidth', 1.3);
+text(ax4, 2.0, 2.7e-3, 'Single-Mode Analyses', 'HorizontalAlignment', 'center', ...
+    'FontSize', 9.5, 'FontWeight', 'bold', 'Color', c_slate);
+text(ax4, 4.5, 2.7e-3, 'Series System', 'HorizontalAlignment', 'center', ...
+    'FontSize', 9.5, 'FontWeight', 'bold', 'Color', c_slate);
+
 xticks(ax4, 1:5);
 xticklabels(ax4, labels_bar);
-xtickangle(ax4, 15);
 ylabel(ax4, 'Failure Probability P_f  (log scale)', 'FontWeight', 'bold');
-ylim(ax4, [1e-7, 3e-3]);
+xlim(ax4, [0.4, 5.6]);
+ylim(ax4, [1e-7, 5e-3]);
 grid(ax4, 'on'); ax4.XGrid = 'off'; box(ax4, 'on');
 title(ax4, 'Failure Probability Comparison Across Methods', 'FontSize', 12.5, 'FontWeight', 'bold');
 
 for i = 1:numel(pf_vals)
-    text(ax4, i, pf_vals(i) * 1.45, sprintf('%.2e', pf_vals(i)), ...
+    text(ax4, i, pf_vals(i) * 1.42, sprintf('%.2e', pf_vals(i)), ...
         'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
-        'FontSize', 10, 'FontWeight', 'bold', 'Color', c_slate);
+        'FontSize', 9.8, 'FontWeight', 'bold', 'Color', c_slate);
 end
 
 exportgraphics(fig4, fullfile(fig_dir, 'series_system_summary.png'), 'Resolution', 300);
