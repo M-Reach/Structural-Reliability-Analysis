@@ -18,7 +18,9 @@ The four failure-mode limit state functions (LSFs) forming the series system $g_
 - $g_3(\mathbf{X}) = M_1 + M_2 + 2M_3 - 4.5S$
 - $g_4(\mathbf{X}) = M_1 + 2M_2 + M_3 - 4.5S$
 
-![Elastoplastic Portal Frame and Collapse Mechanisms](docs/figures/portal_frame.png)
+<p align="center">
+  <img src="docs/figures/portal_frame.png" alt="Elastoplastic Portal Frame and Collapse Mechanisms" width="780">
+</p>
 
 See [docs/problem_statement.pdf](docs/problem_statement.pdf) and [docs/analysis_report.pdf](docs/analysis_report.pdf) for full derivations and discussion.
 
@@ -35,17 +37,23 @@ See [docs/problem_statement.pdf](docs/problem_statement.pdf) and [docs/analysis_
 ### FORM Convergence & Importance Factors (Task 2)
 The HLRF algorithm converges in 8 iterations to $\beta = 3.3638$, with the external load $S$ accounting for 94.75% of the variance importance ($\alpha_S = +0.9734$).
 
-![FORM HLRF Convergence and Importance Factors](docs/figures/form_g2_analysis.png)
+<p align="center">
+  <img src="docs/figures/form_g2_analysis.png" alt="FORM HLRF Convergence and Importance Factors" width="760">
+</p>
 
 ### Series System Monte Carlo Simulation (Task 3)
 With $N = 10^6$ lognormal samples, $N_f = 548$ failures occur in the tail $g_{\text{sys}} \le 0$, yielding $\hat{P}_f = 5.48 \times 10^{-4}$ ($\text{CV} = 4.27\%$).
 
-![Monte Carlo Convergence and System LSF Distribution](docs/figures/mc_convergence.png)
+<p align="center">
+  <img src="docs/figures/mc_convergence.png" alt="Monte Carlo Convergence and System LSF Distribution" width="760">
+</p>
 
 ### Series System FORM & Cross-Method Comparison (Task 4)
 Because the load $S$ dominates all four modes, the linearized modal correlations are strongly positive (0.975–0.992), and the series-system FORM estimate ($5.482 \times 10^{-4}$) closely matches Monte Carlo ($5.480 \times 10^{-4}$).
 
-![Failure Probability Comparison Across Methods](docs/figures/series_system_summary.png)
+<p align="center">
+  <img src="docs/figures/series_system_summary.png" alt="Failure Probability Comparison Across Methods" width="540">
+</p>
 
 ## Repository Structure
 
