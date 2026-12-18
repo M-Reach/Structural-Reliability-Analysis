@@ -34,6 +34,8 @@ if isfield(options, 'verbose'),        verbose = options.verbose;              e
 
 converged = false;
 g_k = NaN;
+beta_history = zeros(max_iterations, 1);
+g_history    = zeros(max_iterations, 1);
 
 for k = 1:max_iterations
     u_old = u;
@@ -49,6 +51,8 @@ for k = 1:max_iterations
 
     % HLRF update step
     u = (grad_g_u' * u - g_k) / (norm_grad^2) * grad_g_u;
+    beta_history(k) = norm(u);
+    g_history(k)    = g_k;
 
     if verbose
         fprintf('Iter %2d: g(u)=%.4e, beta=%.4f\n', k, g_k, norm(u));
@@ -74,7 +78,9 @@ beta = norm(u_star);
 info = struct( ...
     'iterations', k, ...
     'converged', converged, ...
-    'g_final', g_func(u_star) ...
+    'g_final', g_func(u_star), ...
+    'beta_history', beta_history(1:k), ...
+    'g_history', g_history(1:k) ...
 );
 
 end

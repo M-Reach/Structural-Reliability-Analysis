@@ -4,7 +4,7 @@ MATLAB implementation of structural reliability analysis methods applied to an e
 
 ## Problem Overview
 
-The frame is governed by three uncertain plastic moment capacities ($M_1, M_2, M_3$) and one external load ($S$):
+The frame is governed by three uncertain plastic moment capacities ($M_1, M_2, M_3$) and one external horizontal load ($S$):
 
 | Variable | Description | Mean ($\mu$) | Coefficient of Variation ($\text{CV}$) |
 | :--- | :--- | :---: | :---: |
@@ -18,19 +18,53 @@ The four failure-mode limit state functions (LSFs) forming the series system $g_
 - $g_3(\mathbf{X}) = M_1 + M_2 + 2M_3 - 4.5S$
 - $g_4(\mathbf{X}) = M_1 + 2M_2 + M_3 - 4.5S$
 
+![Elastoplastic Portal Frame and Collapse Mechanisms](docs/figures/portal_frame.png)
+
 See [docs/problem_statement.pdf](docs/problem_statement.pdf) and [docs/analysis_report.pdf](docs/analysis_report.pdf) for full derivations and discussion.
+
+## Key Results & Visualizations
+
+| Task | Analysis | Reliability Index ($\beta$) | Failure Probability ($P_f$) |
+| :--- | :--- | :---: | :---: |
+| **1a** | Gaussian exact ($g_3$, $\rho_M = 0$) | `4.9488` | `3.733e-07` |
+| **1b** | Gaussian exact ($g_3$, $\rho_M = 0.25$) | `4.5817` | `2.306e-06` |
+| **2** | FORM single mode ($g_2$, lognormal) | `3.3638` | `3.843e-04` |
+| **3** | Series system Monte Carlo ($N = 10^6$) | — | `5.480e-04` ($\text{CV} = 4.27\%$) |
+| **4** | Series system FORM ($g_1$–$g_4$) | — | `5.482e-04` |
+
+### FORM Convergence & Importance Factors (Task 2)
+The HLRF algorithm converges in 8 iterations to $\beta = 3.3638$, with the external load $S$ accounting for $94.75\%$ of the variance importance ($\alpha_S = +0.9734$).
+
+![FORM HLRF Convergence and Importance Factors](docs/figures/form_g2_analysis.png)
+
+### Series System Monte Carlo Simulation (Task 3)
+With $N = 10^6$ lognormal samples, $N_f = 548$ failures occur in the tail $g_{\text{sys}} \le 0$, yielding $\hat{P}_f = 5.48 \times 10^{-4}$ ($\text{CV} = 4.27\%$).
+
+![Monte Carlo Convergence and System LSF Distribution](docs/figures/mc_convergence.png)
+
+### Modal Correlation & Cross-Method Comparison (Task 4)
+Because the load $S$ dominates all four modes, the linearized modal correlation matrix $\mathbf{R}$ exhibits strong positive correlation ($0.975$–$0.992$), and the series-system FORM estimate ($5.482 \times 10^{-4}$) closely matches Monte Carlo ($5.480 \times 10^{-4}$).
+
+![FORM Modal Correlation Matrix and Cross-Method Comparison](docs/figures/series_system_summary.png)
 
 ## Repository Structure
 
 ```text
 Structural-Reliability-Analysis/
 ├── README.md
+├── LICENSE
 ├── .gitignore
 ├── run_all.m                             # Runs all four tasks and prints a summary
 ├── docs/
 │   ├── problem_statement.pdf             # Elastoplastic frame problem description
-│   └── analysis_report.pdf               # Full reliability analysis report
+│   ├── analysis_report.pdf               # Full reliability analysis report
+│   └── figures/                          # Generated figures (300 DPI PNG)
+│       ├── portal_frame.png
+│       ├── form_g2_analysis.png
+│       ├── mc_convergence.png
+│       └── series_system_summary.png
 └── src/
+    ├── generate_figures.m                # Reproduces all figures in docs/figures/
     ├── lib/
     │   ├── get_frame_parameters.m        # Physical moments & lognormal (lambda, zeta) parameters
     │   ├── get_lsf_definitions.m         # U-space LSFs, gradients, transforms, and physical evaluator
@@ -44,7 +78,7 @@ Structural-Reliability-Analysis/
 
 ## Requirements
 
-- **MATLAB** (R2018b or newer recommended)
+- **MATLAB** (R2020a or newer recommended for `tiledlayout` / `exportgraphics`)
 - **Statistics and Machine Learning Toolbox** (used for `normcdf`, `lognrnd`, `mvncdf`, and `statset`)
 
 ## Usage
@@ -64,6 +98,11 @@ res1 = task1_gaussian_exact();
 res2 = task2_form_single_mode();
 res3 = task3_series_system_mc();        % Optional: task3_series_system_mc(N, seed)
 res4 = task4_series_system_form();
+```
+
+### Regenerate figures
+```matlab
+run('src/generate_figures.m');
 ```
 
 ## Author & License

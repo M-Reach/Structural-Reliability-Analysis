@@ -1,0 +1,342 @@
+function generate_figures()
+% generate_figures Generates publication-quality figures for the
+% Structural Reliability Analysis repository and saves them to docs/figures/.
+%
+% Developed by: Rithi Reach, Mean
+% Engineering Risk Analysis Group, Technical University of Munich
+
+src_dir  = fileparts(mfilename('fullpath'));
+root_dir = fileparts(src_dir);
+addpath(fullfile(src_dir, 'lib'));
+addpath(fullfile(src_dir, 'tasks'));
+
+fig_dir = fullfile(root_dir, 'docs', 'figures');
+if ~exist(fig_dir, 'dir')
+    mkdir(fig_dir);
+end
+
+% Run analyses to obtain exact data
+res1 = task1_gaussian_exact();
+res2 = task2_form_single_mode();
+res3 = task3_series_system_mc();
+res4 = task4_series_system_form();
+
+params = get_frame_parameters();
+lsf    = get_lsf_definitions(params);
+
+% Shared styling
+c_blue   = [0.12 0.37 0.67];
+c_red    = [0.80 0.22 0.20];
+c_teal   = [0.10 0.56 0.52];
+c_amber  = [0.85 0.53 0.10];
+c_slate  = [0.22 0.26 0.32];
+c_gray   = [0.65 0.68 0.72];
+
+%% ========================================================================
+%  Figure 1: Elastoplastic Portal Frame & Four Collapse Mechanisms
+%  ========================================================================
+fig1 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 1150 520]);
+
+% Left half: Undeformed portal frame schematic
+ax0 = axes(fig1, 'Position', [0.04 0.12 0.38 0.76]);
+hold(ax0, 'on'); axis(ax0, 'equal'); axis(ax0, 'off');
+
+% Frame members (l = 6, h = 4.5)
+plot(ax0, [0 0 6 6], [0 4.5 4.5 0], '-', 'Color', c_slate, 'LineWidth', 3.2);
+
+% Fixed supports
+for sx = [0, 6]
+    plot(ax0, [sx-0.65, sx+0.65], [0, 0], '-', 'Color', c_slate, 'LineWidth', 2.2);
+    for hx = linspace(sx-0.55, sx+0.45, 6)
+        plot(ax0, [hx, hx+0.18], [-0.32, 0], '-', 'Color', c_slate, 'LineWidth', 1.1);
+    end
+end
+
+% Horizontal load S
+quiver(ax0, -1.85, 4.5, 1.72, 0, 0, 'Color', c_red, 'LineWidth', 2.4, 'MaxHeadSize', 0.45);
+text(ax0, -1.0, 4.92, '$S$', 'Interpreter', 'latex', 'FontSize', 15, ...
+    'Color', c_red, 'HorizontalAlignment', 'center', 'FontWeight', 'bold');
+
+% Dimension annotations
+plot(ax0, [0 6], [5.25 5.25], '-', 'Color', c_gray, 'LineWidth', 1.1);
+plot(ax0, [0 0], [5.08 5.42], '-', 'Color', c_gray, 'LineWidth', 1.1);
+plot(ax0, [6 6], [5.08 5.42], '-', 'Color', c_gray, 'LineWidth', 1.1);
+text(ax0, 3.0, 5.62, '$l = 6\ \mathrm{m}$', 'Interpreter', 'latex', ...
+    'FontSize', 12, 'Color', c_slate, 'HorizontalAlignment', 'center');
+
+plot(ax0, [6.9 6.9], [0 4.5], '-', 'Color', c_gray, 'LineWidth', 1.1);
+plot(ax0, [6.73 7.07], [0 0], '-', 'Color', c_gray, 'LineWidth', 1.1);
+plot(ax0, [6.73 7.07], [4.5 4.5], '-', 'Color', c_gray, 'LineWidth', 1.1);
+text(ax0, 7.25, 2.25, '$h = 4.5\ \mathrm{m}$', 'Interpreter', 'latex', ...
+    'FontSize', 12, 'Color', c_slate, 'HorizontalAlignment', 'left');
+
+% Plastic moment labels
+text(ax0, 0.35, 2.25, '$M_1$', 'Interpreter', 'latex', 'FontSize', 14, 'Color', c_blue);
+text(ax0, 3.0,  4.02, '$M_2$', 'Interpreter', 'latex', 'FontSize', 14, 'Color', c_blue, 'HorizontalAlignment', 'center');
+text(ax0, 5.65, 2.25, '$M_3$', 'Interpreter', 'latex', 'FontSize', 14, 'Color', c_blue, 'HorizontalAlignment', 'right');
+
+xlim(ax0, [-2.2 8.9]); ylim(ax0, [-0.8 6.1]);
+title(ax0, 'Elastoplastic Portal Frame', 'FontSize', 13, 'FontWeight', 'bold', 'Color', c_slate);
+
+% Right half: 2x2 grid of the 4 sway collapse mechanisms
+mech_titles = {
+    'Mode g_1 = 2M_1 + 2M_3 - 4.5S',
+    'Mode g_2 = 2M_1 + M_2 + M_3 - 4.5S',
+    'Mode g_3 = M_1 + M_2 + 2M_3 - 4.5S',
+    'Mode g_4 = M_1 + 2M_2 + M_3 - 4.5S'
+};
+% Hinge positions: [BL, TL_col_or_beam, TR_col_or_beam, BR]
+% Sway offset delta = 0.85
+d = 0.85;
+hinge_sets = {
+    [0 0; d-0.06 4.18; 6+d-0.06 4.18; 6 0],   % g1: col-col-col-col (2M1 + 2M3)
+    [0 0; d-0.06 4.18; 6+d-0.42 4.50; 6 0],   % g2: col-col-beam-col (2M1 + M2 + M3)
+    [0 0; d+0.42 4.50; 6+d-0.06 4.18; 6 0],   % g3: col-beam-col-col (M1 + M2 + 2M3)
+    [0 0; d+0.42 4.50; 6+d-0.42 4.50; 6 0]    % g4: col-beam-beam-col (M1 + 2M2 + M3)
+};
+hinge_labels = {
+    {'M_1','M_1','M_3','M_3'},
+    {'M_1','M_1','M_2','M_3'},
+    {'M_1','M_2','M_3','M_3'},
+    {'M_1','M_2','M_2','M_3'}
+};
+
+sub_pos = [
+    0.46 0.54 0.24 0.34;
+    0.73 0.54 0.24 0.34;
+    0.46 0.08 0.24 0.34;
+    0.73 0.08 0.24 0.34
+];
+
+for m = 1:4
+    axm = axes(fig1, 'Position', sub_pos(m, :));
+    hold(axm, 'on'); axis(axm, 'equal'); axis(axm, 'off');
+
+    % Undeformed ghost frame
+    plot(axm, [0 0 6 6], [0 4.5 4.5 0], '--', 'Color', [0.78 0.80 0.84], 'LineWidth', 1.3);
+    % Deformed sway mechanism
+    plot(axm, [0 d 6+d 6], [0 4.5 4.5 0], '-', 'Color', c_blue, 'LineWidth', 2.4);
+    % Supports
+    plot(axm, [-0.5 0.5], [0 0], '-', 'Color', c_slate, 'LineWidth', 1.8);
+    plot(axm, [5.5 6.5],  [0 0], '-', 'Color', c_slate, 'LineWidth', 1.8);
+
+    % Plastic hinges
+    H = hinge_sets{m};
+    plot(axm, H(:,1), H(:,2), 'o', 'MarkerSize', 7.5, ...
+        'MarkerFaceColor', c_red, 'MarkerEdgeColor', 'w', 'LineWidth', 1.2);
+
+    % Small hinge capacity labels
+    lbls = hinge_labels{m};
+    offsets = [-0.75 -0.05; -0.85 0.55; 0.35 0.55; 0.45 -0.05];
+    for j = 1:4
+        text(axm, H(j,1)+offsets(j,1), H(j,2)+offsets(j,2), lbls{j}, ...
+            'FontSize', 9, 'Color', c_red, 'FontWeight', 'bold');
+    end
+
+    xlim(axm, [-1.4 8.0]); ylim(axm, [-0.7 5.8]);
+    title(axm, mech_titles{m}, 'FontSize', 10.5, 'FontWeight', 'bold', 'Color', c_slate);
+end
+
+exportgraphics(fig1, fullfile(fig_dir, 'portal_frame.png'), 'Resolution', 300);
+close(fig1);
+
+%% ========================================================================
+%  Figure 2: FORM (Task 2, g2) HLRF Convergence & Importance Factors
+%  ========================================================================
+fig2 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 1080 430]);
+t2 = tiledlayout(fig2, 1, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
+
+% Panel A: HLRF convergence
+ax2a = nexttile(t2, 1);
+iters = 1:res2.info.iterations;
+
+yyaxis(ax2a, 'left');
+plot(ax2a, iters, res2.info.beta_history, '-o', 'Color', c_blue, ...
+    'LineWidth', 2.0, 'MarkerFaceColor', c_blue, 'MarkerSize', 6);
+ylabel(ax2a, 'Reliability Index \beta^{(k)}', 'FontWeight', 'bold');
+ylim(ax2a, [3.0 5.7]);
+ax2a.YColor = c_blue;
+
+yyaxis(ax2a, 'right');
+semilogy(ax2a, iters, max(abs(res2.info.g_history), 1e-12), '--s', 'Color', c_red, ...
+    'LineWidth', 1.8, 'MarkerFaceColor', 'w', 'MarkerSize', 6);
+ylabel(ax2a, '|g(u^{(k)})|  (log scale)', 'FontWeight', 'bold');
+ax2a.YColor = c_red;
+
+xlabel(ax2a, 'HLRF Iteration k', 'FontWeight', 'bold');
+xlim(ax2a, [0.7, res2.info.iterations + 0.3]);
+xticks(ax2a, iters);
+grid(ax2a, 'on'); box(ax2a, 'on');
+title(ax2a, 'HLRF Convergence for Mode g_2', 'FontSize', 12, 'FontWeight', 'bold');
+legend(ax2a, {'\beta^{(k)} \rightarrow 3.3638', '|g(u^{(k)})|'}, 'Location', 'northeast', 'Box', 'off');
+
+% Panel B: Importance factors alpha_i^2
+ax2b = nexttile(t2, 2);
+imp = (res2.alpha .^ 2) * 100;
+var_names = {'M_1', 'M_2', 'M_3', 'S (Load)'};
+b2 = bar(ax2b, imp, 0.55, 'FaceColor', 'flat');
+b2.CData = [c_blue; c_blue; c_blue; c_red];
+b2.EdgeColor = 'none';
+
+xticklabels(ax2b, var_names);
+ylabel(ax2b, 'Importance Factor \alpha_i^2 (%)', 'FontWeight', 'bold');
+ylim(ax2b, [0 112]);
+grid(ax2b, 'on'); ax2b.XGrid = 'off'; box(ax2b, 'on');
+title(ax2b, 'FORM Sensitivity / Importance Factors (g_2)', 'FontSize', 12, 'FontWeight', 'bold');
+
+for i = 1:numel(imp)
+    text(ax2b, i, imp(i) + 3.0, sprintf('%.2f%%\n(\\alpha = %+.3f)', imp(i), res2.alpha(i)), ...
+        'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
+        'FontSize', 9.5, 'FontWeight', 'bold', 'Color', c_slate);
+end
+
+exportgraphics(fig2, fullfile(fig_dir, 'form_g2_analysis.png'), 'Resolution', 300);
+close(fig2);
+
+%% ========================================================================
+%  Figure 3: Monte Carlo Convergence & System LSF Distribution (Task 3)
+%  ========================================================================
+rng('default');
+N_mc = 1e6;
+M1 = lognrnd(params.lambda_M, params.zeta_M, N_mc, 1);
+M2 = lognrnd(params.lambda_M, params.zeta_M, N_mc, 1);
+M3 = lognrnd(params.lambda_M, params.zeta_M, N_mc, 1);
+S  = lognrnd(params.lambda_S, params.zeta_S, N_mc, 1);
+[g1, g2, g3, g4] = lsf.eval_physical(M1, M2, M3, S);
+g_sys = min(min(g1, g2), min(g3, g4));
+fail_vec = double(g_sys <= 0);
+
+% Evaluate running Pf on a log-spaced grid from 5e3 to 1e6
+n_grid = round(logspace(log10(5e3), log10(N_mc), 250))';
+cum_fail = cumsum(fail_vec);
+pf_run   = cum_fail(n_grid) ./ n_grid;
+se_run   = sqrt(pf_run .* (1 - pf_run) ./ n_grid);
+ci_hi    = pf_run + 1.96 * se_run;
+ci_lo    = max(pf_run - 1.96 * se_run, 0);
+
+fig3 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 1080 430]);
+t3 = tiledlayout(fig3, 1, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
+
+% Panel A: Running Pf convergence
+ax3a = nexttile(t3, 1);
+hold(ax3a, 'on');
+fill(ax3a, [n_grid; flipud(n_grid)], [ci_hi; flipud(ci_lo)] * 1e4, c_blue, ...
+    'FaceAlpha', 0.16, 'EdgeColor', 'none');
+plot(ax3a, n_grid, pf_run * 1e4, '-', 'Color', c_blue, 'LineWidth', 2.0);
+yline(ax3a, res4.Pf_sys * 1e4, '--', 'Color', c_red, 'LineWidth', 1.8);
+set(ax3a, 'XScale', 'log');
+xlabel(ax3a, 'Number of Monte Carlo Samples N', 'FontWeight', 'bold');
+ylabel(ax3a, 'Failure Probability P_f  (\times 10^{-4})', 'FontWeight', 'bold');
+xlim(ax3a, [5e3, N_mc]);
+ylim(ax3a, [0, 12]);
+grid(ax3a, 'on'); box(ax3a, 'on');
+title(ax3a, 'Monte Carlo Convergence (Series System)', 'FontSize', 12, 'FontWeight', 'bold');
+legend(ax3a, {'95% Confidence Band', 'MC Estimate P_f(N)', ...
+    sprintf('Series FORM (%.2f \\times 10^{-4})', res4.Pf_sys*1e4)}, ...
+    'Location', 'northeast', 'Box', 'off');
+
+% Panel B: Distribution of g_sys with true unified PDF on log scale
+ax3b = nexttile(t3, 2);
+hold(ax3b, 'on');
+edges = linspace(-260, 1100, 92);
+[counts, ~] = histcounts(g_sys, edges);
+bin_w   = edges(2) - edges(1);
+centers = 0.5 * (edges(1:end-1) + edges(2:end));
+pdf_all = counts / (N_mc * bin_w);
+
+is_fail = centers <= 0;
+bar(ax3b, centers(~is_fail), pdf_all(~is_fail), 1.0, ...
+    'FaceColor', c_teal, 'FaceAlpha', 0.72, 'EdgeColor', 'none');
+bar(ax3b, centers(is_fail),  pdf_all(is_fail),  1.0, ...
+    'FaceColor', c_red,  'FaceAlpha', 0.90, 'EdgeColor', 'none');
+xline(ax3b, 0, '--', 'Color', c_red, 'LineWidth', 1.8);
+set(ax3b, 'YScale', 'log');
+
+xlabel(ax3b, 'System Limit State g_{sys} = min(g_1, g_2, g_3, g_4)  [tm]', 'FontWeight', 'bold');
+ylabel(ax3b, 'Probability Density  (log scale)', 'FontWeight', 'bold');
+xlim(ax3b, [-260 1100]);
+ylim(ax3b, [5e-8 1.5e-2]);
+grid(ax3b, 'on'); box(ax3b, 'on');
+title(ax3b, 'Distribution of g_{sys} (N = 10^6 Samples)', 'FontSize', 12, 'FontWeight', 'bold');
+text(ax3b, -30, 1.2e-3, sprintf('Failure Tail\ng_{sys} \\leq 0\n(N_f = %d)', res3.Nf), ...
+    'HorizontalAlignment', 'right', 'FontSize', 9.5, 'FontWeight', 'bold', 'Color', c_red);
+legend(ax3b, {'Safe (g_{sys} > 0)', 'Failure (g_{sys} \leq 0)'}, 'Location', 'northeast', 'Box', 'off');
+
+exportgraphics(fig3, fullfile(fig_dir, 'mc_convergence.png'), 'Resolution', 300);
+close(fig3);
+
+%% ========================================================================
+%  Figure 4: Modal Correlation Matrix & Cross-Method Pf Comparison (Task 4)
+%  ========================================================================
+fig4 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 1100 440]);
+t4 = tiledlayout(fig4, 1, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
+
+% Panel A: Correlation matrix heatmap
+ax4a = nexttile(t4, 1);
+imagesc(ax4a, res4.R);
+axis(ax4a, 'square');
+clim(ax4a, [0.96 1.00]);
+colormap(ax4a, parula);
+cb = colorbar(ax4a);
+cb.Label.String = 'Modal Correlation \rho_{ij}';
+cb.Label.FontWeight = 'bold';
+
+mode_lbls = {'g_1', 'g_2', 'g_3', 'g_4'};
+xticks(ax4a, 1:4); yticks(ax4a, 1:4);
+xticklabels(ax4a, mode_lbls); yticklabels(ax4a, mode_lbls);
+set(ax4a, 'FontSize', 10.5);
+title(ax4a, 'FORM Modal Correlation Matrix R', 'FontSize', 12, 'FontWeight', 'bold');
+
+for r = 1:4
+    for c = 1:4
+        val = res4.R(r, c);
+        if val > 0.985
+            txt_col = [0.10 0.12 0.16];
+        else
+            txt_col = [1 1 1];
+        end
+        text(ax4a, c, r, sprintf('%.4f', val), 'HorizontalAlignment', 'center', ...
+            'FontSize', 10.5, 'FontWeight', 'bold', 'Color', txt_col);
+    end
+end
+
+% Panel B: Failure probability comparison across all tasks (log scale)
+ax4b = nexttile(t4, 2);
+pf_vals = [
+    res1.uncorrelated.Pf;
+    res1.correlated.Pf;
+    res2.Pf;
+    res3.Pf_est;
+    res4.Pf_sys
+];
+labels_bar = {
+    '1a: Gauss (\rho=0)',
+    '1b: Gauss (\rho=0.25)',
+    '2: FORM (g_2)',
+    '3: Series MC',
+    '4: Series FORM'
+};
+
+b4 = bar(ax4b, pf_vals, 0.56, 'FaceColor', 'flat');
+b4.CData = [c_gray; c_amber; c_blue; c_teal; c_red];
+b4.EdgeColor = 'none';
+set(ax4b, 'YScale', 'log');
+xticks(ax4b, 1:5);
+xticklabels(ax4b, labels_bar);
+xtickangle(ax4b, 20);
+ylabel(ax4b, 'Failure Probability P_f  (log scale)', 'FontWeight', 'bold');
+ylim(ax4b, [1e-7, 3e-3]);
+grid(ax4b, 'on'); ax4b.XGrid = 'off'; box(ax4b, 'on');
+title(ax4b, 'Failure Probability Across Methods', 'FontSize', 12, 'FontWeight', 'bold');
+
+for i = 1:numel(pf_vals)
+    text(ax4b, i, pf_vals(i) * 1.45, sprintf('%.2e', pf_vals(i)), ...
+        'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
+        'FontSize', 9, 'FontWeight', 'bold', 'Color', c_slate);
+end
+
+exportgraphics(fig4, fullfile(fig_dir, 'series_system_summary.png'), 'Resolution', 300);
+close(fig4);
+
+fprintf('\nAll 4 figures saved successfully to:\n  %s\n', fig_dir);
+end
