@@ -1,5 +1,8 @@
 # Structural Reliability Analysis — Elastoplastic Frame Structure
 
+[![MATLAB](https://img.shields.io/badge/MATLAB-R2020a+-0076A8?style=flat)](https://www.mathworks.com/products/matlab.html)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 MATLAB implementation of structural reliability analysis methods applied to an elastoplastic frame structure with four collapse mechanisms. Developed for the Engineering Risk Analysis Group at the Technical University of Munich (TUM).
 
 ## Problem Overview
