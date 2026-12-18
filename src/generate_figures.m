@@ -116,24 +116,43 @@ for m = 1:4
     plot(axm, [0 0 6 6], [0 4.5 4.5 0], '--', 'Color', [0.78 0.80 0.84], 'LineWidth', 1.3);
     % Deformed sway mechanism
     plot(axm, [0 d 6+d 6], [0 4.5 4.5 0], '-', 'Color', c_blue, 'LineWidth', 2.4);
+    % Compact horizontal load arrow S
+    quiver(axm, -0.75, 4.5, 1.35, 0, 0, 'Color', c_red, 'LineWidth', 1.7, 'MaxHeadSize', 0.55);
     % Supports
-    plot(axm, [-0.5 0.5], [0 0], '-', 'Color', c_slate, 'LineWidth', 1.8);
-    plot(axm, [5.5 6.5],  [0 0], '-', 'Color', c_slate, 'LineWidth', 1.8);
+    plot(axm, [-0.45 0.45], [0 0], '-', 'Color', c_slate, 'LineWidth', 1.8);
+    plot(axm, [5.55 6.45], [0 0], '-', 'Color', c_slate, 'LineWidth', 1.8);
 
     % Plastic hinges
     H = hinge_sets{m};
     plot(axm, H(:,1), H(:,2), 'o', 'MarkerSize', 7.5, ...
         'MarkerFaceColor', c_red, 'MarkerEdgeColor', 'w', 'LineWidth', 1.2);
 
-    % Small hinge capacity labels
+    % Clean non-overlapping hinge capacity labels
     lbls = hinge_labels{m};
-    offsets = [-0.75 -0.05; -0.85 0.55; 0.35 0.55; 0.45 -0.05];
-    for j = 1:4
-        text(axm, H(j,1)+offsets(j,1), H(j,2)+offsets(j,2), lbls{j}, ...
+    % Bottom-left & bottom-right outside support bars
+    text(axm, H(1,1) - 0.58, H(1,2), lbls{1}, 'HorizontalAlignment', 'right', ...
+        'FontSize', 9, 'Color', c_red, 'FontWeight', 'bold');
+    text(axm, H(4,1) + 0.58, H(4,2), lbls{4}, 'HorizontalAlignment', 'left', ...
+        'FontSize', 9, 'Color', c_red, 'FontWeight', 'bold');
+
+    % Top hinges: above beam if on beam (y == 4.5), inside column if on column
+    if H(2,2) > 4.4
+        text(axm, H(2,1), H(2,2) + 0.45, lbls{2}, 'HorizontalAlignment', 'center', ...
+            'FontSize', 9, 'Color', c_red, 'FontWeight', 'bold');
+    else
+        text(axm, H(2,1) + 0.32, H(2,2) - 0.12, lbls{2}, 'HorizontalAlignment', 'left', ...
             'FontSize', 9, 'Color', c_red, 'FontWeight', 'bold');
     end
 
-    xlim(axm, [-1.4 8.0]); ylim(axm, [-0.7 5.8]);
+    if H(3,2) > 4.4
+        text(axm, H(3,1), H(3,2) + 0.45, lbls{3}, 'HorizontalAlignment', 'center', ...
+            'FontSize', 9, 'Color', c_red, 'FontWeight', 'bold');
+    else
+        text(axm, H(3,1) + 0.28, H(3,2) + 0.35, lbls{3}, 'HorizontalAlignment', 'left', ...
+            'FontSize', 9, 'Color', c_red, 'FontWeight', 'bold');
+    end
+
+    xlim(axm, [-1.5 8.1]); ylim(axm, [-0.6 5.8]);
     title(axm, mech_titles{m}, 'FontSize', 10.5, 'FontWeight', 'bold', 'Color', c_slate);
 end
 
