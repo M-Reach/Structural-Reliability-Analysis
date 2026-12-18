@@ -30,10 +30,10 @@ See [docs/problem_statement.pdf](docs/problem_statement.pdf) and [docs/analysis_
 | **1b** | Gaussian exact ($g_3$, $\rho_M = 0.25$) | `4.5817` | `2.306e-06` |
 | **2** | FORM single mode ($g_2$, lognormal) | `3.3638` | `3.843e-04` |
 | **3** | Series system Monte Carlo ($N = 10^6$) | — | `5.480e-04` ($\text{CV} = 4.27\%$) |
-| **4** | Series system FORM ($g_1$–$g_4$) | — | `5.482e-04` |
+| **4** | Series system FORM ($g_1$ – $g_4$) | — | `5.482e-04` |
 
 ### FORM Convergence & Importance Factors (Task 2)
-The HLRF algorithm converges in 8 iterations to $\beta = 3.3638$, with the external load $S$ accounting for $94.75\%$ of the variance importance ($\alpha_S = +0.9734$).
+The HLRF algorithm converges in 8 iterations to $\beta = 3.3638$, with the external load $S$ accounting for 94.75% of the variance importance ($\alpha_S = +0.9734$).
 
 ![FORM HLRF Convergence and Importance Factors](docs/figures/form_g2_analysis.png)
 
@@ -43,7 +43,7 @@ With $N = 10^6$ lognormal samples, $N_f = 548$ failures occur in the tail $g_{\t
 ![Monte Carlo Convergence and System LSF Distribution](docs/figures/mc_convergence.png)
 
 ### Modal Correlation & Cross-Method Comparison (Task 4)
-Because the load $S$ dominates all four modes, the linearized modal correlation matrix $\mathbf{R}$ exhibits strong positive correlation ($0.975$–$0.992$), and the series-system FORM estimate ($5.482 \times 10^{-4}$) closely matches Monte Carlo ($5.480 \times 10^{-4}$).
+Because the load $S$ dominates all four modes, the linearized modal correlation matrix $\mathbf{R}$ exhibits strong positive correlation (0.975–0.992), and the series-system FORM estimate ($5.482 \times 10^{-4}$) closely matches Monte Carlo ($5.480 \times 10^{-4}$).
 
 ![FORM Modal Correlation Matrix and Cross-Method Comparison](docs/figures/series_system_summary.png)
 
