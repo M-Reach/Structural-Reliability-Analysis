@@ -254,9 +254,9 @@ ylim(ax3a, [0, 13.5]);
 xticks(ax3a, [1e4 1e5 1e6]);
 grid(ax3a, 'on'); box(ax3a, 'on');
 title(ax3a, 'Monte Carlo Convergence (Series System)', 'FontSize', 12, 'FontWeight', 'bold');
-text(ax3a, 1.3e5, 1.3, sprintf('Final MC: %.2f \\times 10^{-4} (CV = %.2f%%)', ...
+text(ax3a, 9.2e5, 1.3, sprintf('Final MC: %.2f \\times 10^{-4} (CV = %.2f%%)', ...
     res3.Pf_est*1e4, res3.CV_Pf_est*100), ...
-    'FontSize', 9.2, 'FontWeight', 'bold', 'Color', c_slate, ...
+    'HorizontalAlignment', 'right', 'FontSize', 9.2, 'FontWeight', 'bold', 'Color', c_slate, ...
     'BackgroundColor', [0.97 0.98 1.0], 'EdgeColor', [0.85 0.88 0.92], 'Margin', 5);
 legend(ax3a, {'95% Confidence Band', 'MC Estimate P_f(N)', ...
     sprintf('Series FORM (%.2f \\times 10^{-4})', res4.Pf_sys*1e4)}, ...
@@ -331,18 +331,11 @@ b4.CData = [c_gray; c_amber; c_blue; c_teal; c_red];
 b4.EdgeColor = 'none';
 set(ax4, 'YScale', 'log');
 
-% Subtle divider between Single-Mode (Tasks 1-2) and Series System (Tasks 3-4)
-xline(ax4, 3.5, ':', 'Color', c_slate, 'LineWidth', 1.3);
-text(ax4, 2.0, 2.7e-3, 'Single-Mode Analyses', 'HorizontalAlignment', 'center', ...
-    'FontSize', 9.5, 'FontWeight', 'bold', 'Color', c_slate);
-text(ax4, 4.5, 2.7e-3, 'Series System', 'HorizontalAlignment', 'center', ...
-    'FontSize', 9.5, 'FontWeight', 'bold', 'Color', c_slate);
-
 xticks(ax4, 1:5);
 xticklabels(ax4, labels_bar);
 ylabel(ax4, 'Failure Probability P_f  (log scale)', 'FontWeight', 'bold');
 xlim(ax4, [0.4, 5.6]);
-ylim(ax4, [1e-7, 5e-3]);
+ylim(ax4, [1e-7, 3e-3]);
 grid(ax4, 'on'); ax4.XGrid = 'off'; box(ax4, 'on');
 title(ax4, 'Failure Probability Comparison Across Methods', 'FontSize', 12.5, 'FontWeight', 'bold');
 
