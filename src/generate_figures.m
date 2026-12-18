@@ -146,22 +146,49 @@ close(fig1);
 fig2 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 1020 400]);
 t2 = tiledlayout(fig2, 1, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
 
-% Panel A: Single-axis HLRF convergence of beta
+% Panel A: 2D HLRF design-point trajectory in (u_1, u_4)-plane
 ax2a = nexttile(t2, 1);
-iters = 1:res2.info.iterations;
-plot(ax2a, iters, res2.info.beta_history, '-o', 'Color', c_blue, ...
-    'LineWidth', 2.2, 'MarkerFaceColor', c_blue, 'MarkerSize', 6.5);
-yline(ax2a, res2.beta, '--', 'Color', c_gray, 'LineWidth', 1.4);
+hold(ax2a, 'on'); axis(ax2a, 'equal');
 
-xlabel(ax2a, 'Iteration k', 'FontWeight', 'bold');
-ylabel(ax2a, 'Reliability Index \beta', 'FontWeight', 'bold');
-xlim(ax2a, [0.7, res2.info.iterations + 0.3]);
-ylim(ax2a, [3.0 5.7]);
-xticks(ax2a, iters);
+u1_grid = linspace(-4.6, 2.6, 240);
+u4_grid = linspace(-1.0, 5.4, 240);
+[U1, U4] = meshgrid(u1_grid, u4_grid);
+M1g  = exp(params.lambda_M + params.zeta_M * U1);
+M2s  = exp(params.lambda_M + params.zeta_M * res2.u_star(2));
+M3s  = exp(params.lambda_M + params.zeta_M * res2.u_star(3));
+Sg   = exp(params.lambda_S + params.zeta_S * U4);
+G2_slice = 2*M1g + M2s + M3s - 4.5*Sg;
+
+% Shaded failure region & limit state boundary g2 = 0
+contourf(ax2a, U1, U4, G2_slice, [-1e6 0], 'FaceColor', [0.98 0.90 0.90], 'LineStyle', 'none');
+contour(ax2a, U1, U4, G2_slice, [0 0], 'Color', c_red, 'LineWidth', 2.2);
+
+% Distance circle in (u1, u4)-slice
+th  = linspace(0, 2*pi, 300);
+r2d = hypot(res2.u_star(1), res2.u_star(4));
+plot(ax2a, r2d*cos(th), r2d*sin(th), '--', 'Color', c_gray, 'LineWidth', 1.4);
+
+% HLRF trajectory from origin u^(0) to design point u*
+U_path = [[0; 0; 0; 0], res2.info.u_history];
+plot(ax2a, U_path(1, :), U_path(4, :), '-o', 'Color', c_blue, ...
+    'LineWidth', 2.0, 'MarkerFaceColor', c_blue, 'MarkerSize', 5.5);
+plot(ax2a, 0, 0, 'ks', 'MarkerFaceColor', 'k', 'MarkerSize', 7);
+plot(ax2a, res2.u_star(1), res2.u_star(4), 'p', 'MarkerSize', 14, ...
+    'MarkerFaceColor', c_teal, 'MarkerEdgeColor', 'w', 'LineWidth', 1.0);
+
+text(ax2a, 0.18, -0.25, 'u^{(0)} = (0, 0)', 'FontSize', 9.5, 'FontWeight', 'bold', 'Color', c_slate);
+text(ax2a, U_path(1, 2) + 0.15, U_path(4, 2) + 0.28, 'u^{(1)}', 'FontSize', 9.5, 'FontWeight', 'bold', 'Color', c_blue);
+text(ax2a, res2.u_star(1) + 0.15, res2.u_star(4) - 0.45, sprintf('u^* (\\beta = %.4f)', res2.beta), ...
+    'FontSize', 9.5, 'FontWeight', 'bold', 'Color', c_teal);
+text(ax2a, 1.35, 4.55, 'Failure: g_2 \leq 0', 'HorizontalAlignment', 'center', ...
+    'Color', c_red, 'FontSize', 9.5, 'FontWeight', 'bold');
+
+xlabel(ax2a, 'Standard Normal Capacity u_1 (M_1)', 'FontWeight', 'bold');
+ylabel(ax2a, 'Standard Normal Load u_4 (S)', 'FontWeight', 'bold');
+xlim(ax2a, [-4.3 2.3]);
+ylim(ax2a, [-0.8 5.1]);
 grid(ax2a, 'on'); box(ax2a, 'on');
-title(ax2a, 'HLRF Convergence (Mode g_2)', 'FontSize', 12, 'FontWeight', 'bold');
-legend(ax2a, {'\beta^{(k)}', sprintf('Converged \\beta = %.4f', res2.beta)}, ...
-    'Location', 'northeast', 'Box', 'off');
+title(ax2a, 'HLRF Trajectory in (u_1, u_4)-Plane (Mode g_2)', 'FontSize', 12, 'FontWeight', 'bold');
 
 % Panel B: Clean importance factors alpha_i^2
 ax2b = nexttile(t2, 2);

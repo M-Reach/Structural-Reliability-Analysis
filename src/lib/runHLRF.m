@@ -36,6 +36,8 @@ converged = false;
 g_k = NaN;
 beta_history = zeros(max_iterations, 1);
 g_history    = zeros(max_iterations, 1);
+step_history = zeros(max_iterations, 1);
+u_history    = zeros(numel(u), max_iterations);
 
 for k = 1:max_iterations
     u_old = u;
@@ -51,14 +53,18 @@ for k = 1:max_iterations
 
     % HLRF update step
     u = (grad_g_u' * u - g_k) / (norm_grad^2) * grad_g_u;
+    step_norm = norm(u - u_old);
+
     beta_history(k) = norm(u);
     g_history(k)    = g_k;
+    step_history(k) = step_norm;
+    u_history(:, k) = u;
 
     if verbose
         fprintf('Iter %2d: g(u)=%.4e, beta=%.4f\n', k, g_k, norm(u));
     end
 
-    if norm(u - u_old) < tolerance
+    if step_norm < tolerance
         converged = true;
         if verbose
             fprintf('Convergence achieved after %d iterations.\n', k);
@@ -80,7 +86,9 @@ info = struct( ...
     'converged', converged, ...
     'g_final', g_func(u_star), ...
     'beta_history', beta_history(1:k), ...
-    'g_history', g_history(1:k) ...
+    'g_history', g_history(1:k), ...
+    'step_history', step_history(1:k), ...
+    'u_history', u_history(:, 1:k) ...
 );
 
 end
