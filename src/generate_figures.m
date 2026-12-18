@@ -143,51 +143,44 @@ close(fig1);
 %% ========================================================================
 %  Figure 2: FORM (Task 2, g2) HLRF Convergence & Importance Factors
 %  ========================================================================
-fig2 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 1080 430]);
+fig2 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 1020 400]);
 t2 = tiledlayout(fig2, 1, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
 
-% Panel A: HLRF convergence
+% Panel A: Single-axis HLRF convergence of beta
 ax2a = nexttile(t2, 1);
 iters = 1:res2.info.iterations;
-
-yyaxis(ax2a, 'left');
 plot(ax2a, iters, res2.info.beta_history, '-o', 'Color', c_blue, ...
-    'LineWidth', 2.0, 'MarkerFaceColor', c_blue, 'MarkerSize', 6);
-ylabel(ax2a, 'Reliability Index \beta^{(k)}', 'FontWeight', 'bold');
-ylim(ax2a, [3.0 5.7]);
-ax2a.YColor = c_blue;
+    'LineWidth', 2.2, 'MarkerFaceColor', c_blue, 'MarkerSize', 6.5);
+yline(ax2a, res2.beta, '--', 'Color', c_gray, 'LineWidth', 1.4);
 
-yyaxis(ax2a, 'right');
-semilogy(ax2a, iters, max(abs(res2.info.g_history), 1e-12), '--s', 'Color', c_red, ...
-    'LineWidth', 1.8, 'MarkerFaceColor', 'w', 'MarkerSize', 6);
-ylabel(ax2a, '|g(u^{(k)})|  (log scale)', 'FontWeight', 'bold');
-ax2a.YColor = c_red;
-
-xlabel(ax2a, 'HLRF Iteration k', 'FontWeight', 'bold');
+xlabel(ax2a, 'Iteration k', 'FontWeight', 'bold');
+ylabel(ax2a, 'Reliability Index \beta', 'FontWeight', 'bold');
 xlim(ax2a, [0.7, res2.info.iterations + 0.3]);
+ylim(ax2a, [3.0 5.7]);
 xticks(ax2a, iters);
 grid(ax2a, 'on'); box(ax2a, 'on');
-title(ax2a, 'HLRF Convergence for Mode g_2', 'FontSize', 12, 'FontWeight', 'bold');
-legend(ax2a, {'\beta^{(k)} \rightarrow 3.3638', '|g(u^{(k)})|'}, 'Location', 'northeast', 'Box', 'off');
+title(ax2a, 'HLRF Convergence (Mode g_2)', 'FontSize', 12, 'FontWeight', 'bold');
+legend(ax2a, {'\beta^{(k)}', sprintf('Converged \\beta = %.4f', res2.beta)}, ...
+    'Location', 'northeast', 'Box', 'off');
 
-% Panel B: Importance factors alpha_i^2
+% Panel B: Clean importance factors alpha_i^2
 ax2b = nexttile(t2, 2);
 imp = (res2.alpha .^ 2) * 100;
 var_names = {'M_1', 'M_2', 'M_3', 'S (Load)'};
-b2 = bar(ax2b, imp, 0.55, 'FaceColor', 'flat');
+b2 = bar(ax2b, imp, 0.52, 'FaceColor', 'flat');
 b2.CData = [c_blue; c_blue; c_blue; c_red];
 b2.EdgeColor = 'none';
 
 xticklabels(ax2b, var_names);
 ylabel(ax2b, 'Importance Factor \alpha_i^2 (%)', 'FontWeight', 'bold');
-ylim(ax2b, [0 112]);
+ylim(ax2b, [0 110]);
 grid(ax2b, 'on'); ax2b.XGrid = 'off'; box(ax2b, 'on');
-title(ax2b, 'FORM Sensitivity / Importance Factors (g_2)', 'FontSize', 12, 'FontWeight', 'bold');
+title(ax2b, 'Variable Importance (Mode g_2)', 'FontSize', 12, 'FontWeight', 'bold');
 
 for i = 1:numel(imp)
-    text(ax2b, i, imp(i) + 3.0, sprintf('%.2f%%\n(\\alpha = %+.3f)', imp(i), res2.alpha(i)), ...
+    text(ax2b, i, imp(i) + 2.5, sprintf('%.1f%%', imp(i)), ...
         'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
-        'FontSize', 9.5, 'FontWeight', 'bold', 'Color', c_slate);
+        'FontSize', 10.5, 'FontWeight', 'bold', 'Color', c_slate);
 end
 
 exportgraphics(fig2, fullfile(fig_dir, 'form_g2_analysis.png'), 'Resolution', 300);
@@ -266,42 +259,11 @@ exportgraphics(fig3, fullfile(fig_dir, 'mc_convergence.png'), 'Resolution', 300)
 close(fig3);
 
 %% ========================================================================
-%  Figure 4: Modal Correlation Matrix & Cross-Method Pf Comparison (Task 4)
+%  Figure 4: Cross-Method Failure Probability Comparison (Task 4)
 %  ========================================================================
-fig4 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 1100 440]);
-t4 = tiledlayout(fig4, 1, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
+fig4 = figure('Visible', 'off', 'Color', 'w', 'Position', [100 100 760 420]);
+ax4 = axes(fig4);
 
-% Panel A: Correlation matrix heatmap
-ax4a = nexttile(t4, 1);
-imagesc(ax4a, res4.R);
-axis(ax4a, 'square');
-clim(ax4a, [0.96 1.00]);
-colormap(ax4a, parula);
-cb = colorbar(ax4a);
-cb.Label.String = 'Modal Correlation \rho_{ij}';
-cb.Label.FontWeight = 'bold';
-
-mode_lbls = {'g_1', 'g_2', 'g_3', 'g_4'};
-xticks(ax4a, 1:4); yticks(ax4a, 1:4);
-xticklabels(ax4a, mode_lbls); yticklabels(ax4a, mode_lbls);
-set(ax4a, 'FontSize', 10.5);
-title(ax4a, 'FORM Modal Correlation Matrix R', 'FontSize', 12, 'FontWeight', 'bold');
-
-for r = 1:4
-    for c = 1:4
-        val = res4.R(r, c);
-        if val > 0.985
-            txt_col = [0.10 0.12 0.16];
-        else
-            txt_col = [1 1 1];
-        end
-        text(ax4a, c, r, sprintf('%.4f', val), 'HorizontalAlignment', 'center', ...
-            'FontSize', 10.5, 'FontWeight', 'bold', 'Color', txt_col);
-    end
-end
-
-% Panel B: Failure probability comparison across all tasks (log scale)
-ax4b = nexttile(t4, 2);
 pf_vals = [
     res1.uncorrelated.Pf;
     res1.correlated.Pf;
@@ -310,29 +272,29 @@ pf_vals = [
     res4.Pf_sys
 ];
 labels_bar = {
-    '1a: Gauss (\rho=0)',
-    '1b: Gauss (\rho=0.25)',
+    '1a: Gaussian (\rho=0)',
+    '1b: Gaussian (\rho=0.25)',
     '2: FORM (g_2)',
     '3: Series MC',
     '4: Series FORM'
 };
 
-b4 = bar(ax4b, pf_vals, 0.56, 'FaceColor', 'flat');
+b4 = bar(ax4, pf_vals, 0.52, 'FaceColor', 'flat');
 b4.CData = [c_gray; c_amber; c_blue; c_teal; c_red];
 b4.EdgeColor = 'none';
-set(ax4b, 'YScale', 'log');
-xticks(ax4b, 1:5);
-xticklabels(ax4b, labels_bar);
-xtickangle(ax4b, 20);
-ylabel(ax4b, 'Failure Probability P_f  (log scale)', 'FontWeight', 'bold');
-ylim(ax4b, [1e-7, 3e-3]);
-grid(ax4b, 'on'); ax4b.XGrid = 'off'; box(ax4b, 'on');
-title(ax4b, 'Failure Probability Across Methods', 'FontSize', 12, 'FontWeight', 'bold');
+set(ax4, 'YScale', 'log');
+xticks(ax4, 1:5);
+xticklabels(ax4, labels_bar);
+xtickangle(ax4, 15);
+ylabel(ax4, 'Failure Probability P_f  (log scale)', 'FontWeight', 'bold');
+ylim(ax4, [1e-7, 3e-3]);
+grid(ax4, 'on'); ax4.XGrid = 'off'; box(ax4, 'on');
+title(ax4, 'Failure Probability Comparison Across Methods', 'FontSize', 12.5, 'FontWeight', 'bold');
 
 for i = 1:numel(pf_vals)
-    text(ax4b, i, pf_vals(i) * 1.45, sprintf('%.2e', pf_vals(i)), ...
+    text(ax4, i, pf_vals(i) * 1.45, sprintf('%.2e', pf_vals(i)), ...
         'HorizontalAlignment', 'center', 'VerticalAlignment', 'bottom', ...
-        'FontSize', 9, 'FontWeight', 'bold', 'Color', c_slate);
+        'FontSize', 10, 'FontWeight', 'bold', 'Color', c_slate);
 end
 
 exportgraphics(fig4, fullfile(fig_dir, 'series_system_summary.png'), 'Resolution', 300);

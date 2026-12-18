@@ -42,10 +42,10 @@ With $N = 10^6$ lognormal samples, $N_f = 548$ failures occur in the tail $g_{\t
 
 ![Monte Carlo Convergence and System LSF Distribution](docs/figures/mc_convergence.png)
 
-### Modal Correlation & Cross-Method Comparison (Task 4)
-Because the load $S$ dominates all four modes, the linearized modal correlation matrix $\mathbf{R}$ exhibits strong positive correlation (0.975–0.992), and the series-system FORM estimate ($5.482 \times 10^{-4}$) closely matches Monte Carlo ($5.480 \times 10^{-4}$).
+### Series System FORM & Cross-Method Comparison (Task 4)
+Because the load $S$ dominates all four modes, the linearized modal correlations are strongly positive (0.975–0.992), and the series-system FORM estimate ($5.482 \times 10^{-4}$) closely matches Monte Carlo ($5.480 \times 10^{-4}$).
 
-![FORM Modal Correlation Matrix and Cross-Method Comparison](docs/figures/series_system_summary.png)
+![Failure Probability Comparison Across Methods](docs/figures/series_system_summary.png)
 
 ## Repository Structure
 
