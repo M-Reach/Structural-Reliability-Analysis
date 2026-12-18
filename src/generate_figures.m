@@ -150,18 +150,17 @@ t2 = tiledlayout(fig2, 1, 2, 'TileSpacing', 'loose', 'Padding', 'compact');
 ax2a = nexttile(t2, 1);
 hold(ax2a, 'on'); axis(ax2a, 'equal');
 
-u1_grid = linspace(-4.6, 2.6, 240);
-u4_grid = linspace(-1.0, 5.4, 240);
-[U1, U4] = meshgrid(u1_grid, u4_grid);
-M1g  = exp(params.lambda_M + params.zeta_M * U1);
-M2s  = exp(params.lambda_M + params.zeta_M * res2.u_star(2));
-M3s  = exp(params.lambda_M + params.zeta_M * res2.u_star(3));
-Sg   = exp(params.lambda_S + params.zeta_S * U4);
-G2_slice = 2*M1g + M2s + M3s - 4.5*Sg;
+u1_line = linspace(-4.6, 2.6, 300);
+M1_line = exp(params.lambda_M + params.zeta_M * u1_line);
+M2s     = exp(params.lambda_M + params.zeta_M * res2.u_star(2));
+M3s     = exp(params.lambda_M + params.zeta_M * res2.u_star(3));
+S_lim   = (2*M1_line + M2s + M3s) / 4.5;
+u4_lim  = (log(S_lim) - params.lambda_S) / params.zeta_S;
 
-% Shaded failure region & limit state boundary g2 = 0
-contourf(ax2a, U1, U4, G2_slice, [-1e6 0], 'FaceColor', [0.98 0.90 0.90], 'LineStyle', 'none');
-contour(ax2a, U1, U4, G2_slice, [0 0], 'Color', c_red, 'LineWidth', 2.2);
+% Lightly shade ONLY the failure region (g2 <= 0, above the boundary); safe region stays white
+fill(ax2a, [u1_line, fliplr(u1_line)], [u4_lim, repmat(5.5, size(u1_line))], ...
+    c_red, 'FaceAlpha', 0.12, 'EdgeColor', 'none');
+plot(ax2a, u1_line, u4_lim, '-', 'Color', c_red, 'LineWidth', 2.2);
 
 % Distance circle in (u1, u4)-slice
 th  = linspace(0, 2*pi, 300);
