@@ -257,28 +257,40 @@ legend(ax3a, {'95% Confidence Band', 'MC Estimate P_f(N)', ...
 % Panel B: Distribution of g_sys with true unified PDF on log scale
 ax3b = nexttile(t3, 2);
 hold(ax3b, 'on');
-edges = linspace(-260, 1100, 92);
+
+% Subtle failure-domain background tint (consistent with Task 2)
+fill(ax3b, [-260, 0, 0, -260], [5e-8, 5e-8, 4e-2, 4e-2], ...
+    c_red, 'FaceAlpha', 0.06, 'EdgeColor', 'none', 'HandleVisibility', 'off');
+
+% Bin edges aligned exactly at 0 so safe and failure bars meet cleanly
+edges = [linspace(-260, 0, 19), linspace(0, 1080, 74)];
+edges = unique(edges);
 [counts, ~] = histcounts(g_sys, edges);
-bin_w   = edges(2) - edges(1);
+bin_w   = diff(edges);
 centers = 0.5 * (edges(1:end-1) + edges(2:end));
-pdf_all = counts / (N_mc * bin_w);
+pdf_all = counts ./ (N_mc * bin_w);
 
 is_fail = centers <= 0;
 bar(ax3b, centers(~is_fail), pdf_all(~is_fail), 1.0, ...
-    'FaceColor', c_teal, 'FaceAlpha', 0.72, 'EdgeColor', 'none');
+    'FaceColor', c_teal, 'FaceAlpha', 0.45, 'EdgeColor', 'none');
 bar(ax3b, centers(is_fail),  pdf_all(is_fail),  1.0, ...
-    'FaceColor', c_red,  'FaceAlpha', 0.90, 'EdgeColor', 'none');
-xline(ax3b, 0, '--', 'Color', c_red, 'LineWidth', 1.8);
+    'FaceColor', c_red,  'FaceAlpha', 0.72, 'EdgeColor', 'none');
+
+% Crisp step outline along the top of the PDF
+stairs(ax3b, edges, [pdf_all, pdf_all(end)], 'Color', c_slate, ...
+    'LineWidth', 1.1, 'HandleVisibility', 'off');
+
+xline(ax3b, 0, '--', 'Color', c_red, 'LineWidth', 1.8, 'HandleVisibility', 'off');
 set(ax3b, 'YScale', 'log');
 
 xlabel(ax3b, 'System Limit State g_{sys} = min(g_1, g_2, g_3, g_4)  [tm]', 'FontWeight', 'bold');
 ylabel(ax3b, 'Probability Density  (log scale)', 'FontWeight', 'bold');
-xlim(ax3b, [-260 1100]);
-ylim(ax3b, [5e-8 1.5e-2]);
+xlim(ax3b, [-260 1080]);
+ylim(ax3b, [5e-8 4e-2]);
 grid(ax3b, 'on'); box(ax3b, 'on');
 title(ax3b, 'Distribution of g_{sys} (N = 10^6 Samples)', 'FontSize', 12, 'FontWeight', 'bold');
-text(ax3b, -30, 1.2e-3, sprintf('Failure Tail\ng_{sys} \\leq 0\n(N_f = %d)', res3.Nf), ...
-    'HorizontalAlignment', 'right', 'FontSize', 9.5, 'FontWeight', 'bold', 'Color', c_red);
+text(ax3b, -130, 8e-4, sprintf('Failure Tail\ng_{sys} \\leq 0\n(N_f = %d)', res3.Nf), ...
+    'HorizontalAlignment', 'center', 'FontSize', 9.5, 'FontWeight', 'bold', 'Color', c_red);
 legend(ax3b, {'Safe (g_{sys} > 0)', 'Failure (g_{sys} \leq 0)'}, 'Location', 'northeast', 'Box', 'off');
 
 exportgraphics(fig3, fullfile(fig_dir, 'mc_convergence.png'), 'Resolution', 300);
